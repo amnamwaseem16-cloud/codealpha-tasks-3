@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Music Player</title>
+
+    <style>
+        body {
+            background: #181818;
+            font-family: Arial;
+            color: white;
+            text-align: center;
+        }
+
+        .player {
+            width: 320px;
+            margin: 50px auto;
+            padding: 25px;
+            background: #292929;
+            border-radius: 15px;
+            box-shadow: 0 0 15px black;
+        }
+
+        h1 {
+            color: #00d9a5;
+        }
+
+        .cover {
+            width: 150px;
+            height: 150px;
+            background: #444;
+            border-radius: 50%;
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 55px;
+        }
+
+        button {
+            background: #00d9a5;
+            border: none;
+            padding: 10px 15px;
+            margin: 5px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: white;
+        }
+
+        input {
+            width: 90%;
+            cursor: pointer;
+        }
+
+        #song-title {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        #artist {
+            color: #aaa;
+        }
+
+        .playlist {
+            margin-top: 20px;
+        }
+
+        .playlist button {
+            display: block;
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="player">
+
+    <h1>Music Player</h1>
+
+    <div class="cover">♫</div>
+
+    <h2 id="song-title">Song 1</h2>
+    <p id="artist">Demo Artist</p>
+
+    <audio id="audio"></audio>
+
+    <p>
+        <span id="current-time">0:00</span>
+        /
+        <span id="duration">0:00</span>
+    </p>
+
+    <input type="range" id="progress"
+           value="0" min="0" max="100">
+
+    <br><br>
+
+    <button onclick="previousSong()">⏮</button>
+    <button onclick="playPause()" id="play-btn">▶</button>
+    <button onclick="nextSong()">⏭</button>
+
+    <br><br>
+
+    <label>Volume</label>
+    <br>
+    <input type="range" id="volume"
+           min="0" max="1" step="0.1" value="1">
+
+    <div class="playlist">
+        <h3>My Playlist</h3>
+        <div id="playlist"></div>
+    </div>
+
+</div>
+
+<script>
+
+    var songs = [
+        {
+            title: "Song 1",
+            artist: "Demo Artist",
+            src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+        },
+
+        {
+            title: "Song 2",
+            artist: "Demo Artist",
+            src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
+        },
+
+        {
+            title: "Song 3",
+            artist: "Demo Artist",
+            src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3"
+        }
+    ];
+
+    var audio = document.getElementById("audio");
+    var index = 0;
+
+    function loadSong() {
+
+        audio.src = songs[index].src;
+
+        document.getElementById("song-title").innerHTML =
+            songs[index].title;
+
+        document.getElementById("artist").innerHTML =
+            songs[index].artist;
+    }
+
+    function playPause() {
+
+        if (audio.paused) {
+            audio.play();
+            document.getElementById("play-btn").innerHTML = "⏸";
+        }
+        else {
+            audio.pause();
+            document.getElementById("play-btn").innerHTML = "▶";
+        }
+    }
+
+    function nextSong() {
+
+        index++;
+
+        if (index >= songs.length) {
+            index = 0;
+        }
+
+        loadSong();
+        audio.play();
+        document.getElementById("play-btn").innerHTML = "⏸";
+    }
+
+    function previousSong() {
+
+        index--;
+
+        if (index < 0) {
+            index = songs.length - 1;
+        }
+
+        loadSong();
+        audio.play();
+        document.getElementById("play-btn").innerHTML = "⏸";
+    }
+
+    audio.addEventListener("timeupdate", function() {
+
+        if (audio.duration) {
+
+            var progress =
+                (audio.currentTime / audio.duration) * 100;
+
+            document.getElementById("progress").value = progress;
+
+            document.getElementById("current-time").innerHTML =
+                formatTime(audio.currentTime);
+
+            document.getElementById("duration").innerHTML =
+                formatTime(audio.duration);
+        }
+    });
+
+    function formatTime(time) {
+
+        var minutes = Math.floor(time / 60);
+        var seconds = Math.floor(time % 60);
+
+        if (seconds < 10) {
+            seconds = "0" + seconds;
+        }
+
+        return minutes + ":" + seconds;
+    }
+
+    document.getElementById("progress").addEventListener("input",
+        function() {
+
+            if (audio.duration) {
+                audio.currentTime =
+                    (this.value / 100) * audio.duration;
+            }
+
+        }
+    );
+
+    document.getElementById("volume").addEventListener("input",
+        function() {
+
+            audio.volume = this.value;
+
+        }
+    );
+
+    audio.addEventListener("ended", nextSong);
+
+    function showPlaylist() {
+
+        var list = document.getElementById("playlist");
+
+        for (var i = 0; i < songs.length; i++) {
+
+            var btn = document.createElement("button");
+
+            btn.innerHTML = songs[i].title;
+
+            btn.setAttribute("data-index", i);
+
+            btn.onclick = function() {
+
+                index = Number(this.getAttribute("data-index"));
+
+                loadSong();
+                audio.play();
+
+                document.getElementById("play-btn").innerHTML = "⏸";
+            };
+
+            list.appendChild(btn);
+        }
+    }
+
+    loadSong();
+    showPlaylist();
+
+</script>
+
+</body>
+</html>
